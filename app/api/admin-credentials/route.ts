@@ -1,16 +1,16 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { createClient } from '@supabase/supabase-js'
-
-const supabase = createClient(
-  process.env.NEXT_PUBLIC_SUPABASE_URL!,
-  process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
-)
+import { PORTAL_ENABLED } from '@/lib/portal'
+import { getSupabase } from '@/lib/supabase'
 
 // POST body shapes:
 //   { action: 'list',       admin_username, admin_password }
 //   { action: 'regenerate', admin_username, admin_password, target_username }
 export async function POST(req: NextRequest) {
+  if (!PORTAL_ENABLED) {
+    return NextResponse.redirect(new URL('/', req.url), 302)
+  }
   try {
+    const supabase = getSupabase()
     const body = await req.json()
     const { action, admin_username, admin_password, target_username } = body
     if (!admin_username || !admin_password) {

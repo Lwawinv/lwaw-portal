@@ -1,6 +1,7 @@
 'use client'
 import { useState } from 'react'
 import Link from 'next/link'
+import { PORTAL_ENABLED } from '@/lib/portal'
 
 const content = {
   en: {
@@ -85,10 +86,52 @@ const content = {
   }
 }
 
+// Shown only while PORTAL_ENABLED is false. The strings above are the portal
+// wording and come back automatically when the portal is turned on.
+const offlineCopy = {
+  en: {
+    tile: {
+      title: 'Your Loan Details',
+      body: 'For payment instructions, your account number, lien holder details, escrow status, loan details, or payment history, call 806-680-3556 or email lwawinv@gmail.com.',
+    },
+    faqs: {
+      1: 'Your lender is the entity listed on your promissory note. LWAW Investments services the loan on their behalf. Call 806-680-3556 or email lwawinv@gmail.com for your specific lending entity and lien holder information.',
+      2: 'Payments are made by bank deposit to your designated account. Each loan has a specific bank and account number — call 806-680-3556 or email lwawinv@gmail.com to confirm yours. After every deposit, text a photo of your deposit slip to 806-680-3556.',
+      4: 'It depends on your loan. Some loans include tax escrow — we pay taxes on your behalf. Other loans require you to pay directly by January 31st each year. Call 806-680-3556 or email lwawinv@gmail.com to confirm your escrow status.',
+      6: 'Active property insurance is required at all times. Your policy must list the correct lien holders. Call 806-680-3556 or email lwawinv@gmail.com for the exact lien holders for your property. Send policies to lwawinv@gmail.com.',
+      7: 'Escrow means a portion of your monthly payment is reserved for property taxes and/or insurance. Not all loans include escrow. Call 806-680-3556 or email lwawinv@gmail.com to confirm your escrow status.',
+    } as Record<number, string>,
+  },
+  es: {
+    tile: {
+      title: 'Detalles de su Prestamo',
+      body: 'Para instrucciones de pago, su numero de cuenta, titulares de gravamenes, estado del deposito en garantia, detalles del prestamo o historial de pagos, llame al 806-680-3556 o escriba a lwawinv@gmail.com.',
+    },
+    faqs: {
+      1: 'Su prestamista es la entidad indicada en su pagare. LWAW Investments administra el prestamo en su nombre. Llame al 806-680-3556 o escriba a lwawinv@gmail.com para conocer su entidad crediticia y los titulares de gravamenes.',
+      2: 'Los pagos se realizan mediante deposito bancario en su cuenta designada. Cada prestamo tiene un banco y numero de cuenta especificos. Llame al 806-680-3556 o escriba a lwawinv@gmail.com para confirmar los suyos. Despues de cada deposito, envienos una foto del comprobante al 806-680-3556.',
+      4: 'Depende de su prestamo. Algunos prestamos incluyen deposito en garantia para impuestos — nosotros los pagamos en su nombre. Otros requieren que usted pague directamente antes del 31 de enero. Llame al 806-680-3556 o escriba a lwawinv@gmail.com para confirmar su estado.',
+      6: 'Se requiere seguro de propiedad activo en todo momento. Su poliza debe incluir a los titulares de gravamenes correctos. Llame al 806-680-3556 o escriba a lwawinv@gmail.com para conocer los titulares de gravamenes de su propiedad. Envie las polizas a lwawinv@gmail.com.',
+      7: 'El deposito en garantia significa que una parte de su pago mensual se reserva para impuestos sobre la propiedad y/o seguro. No todos los prestamos incluyen deposito en garantia. Llame al 806-680-3556 o escriba a lwawinv@gmail.com para confirmar su estado.',
+    } as Record<number, string>,
+  },
+}
+
+function visibleContent(lang: 'en' | 'es') {
+  const base = content[lang]
+  if (PORTAL_ENABLED) return base
+  const off = offlineCopy[lang]
+  return {
+    ...base,
+    tiles: base.tiles.map((tile, i) => (i === 2 ? off.tile : tile)),
+    faqs: base.faqs.map((faq, i) => (off.faqs[i] ? { ...faq, a: off.faqs[i] } : faq)),
+  }
+}
+
 export default function HomePage() {
   const [lang, setLang] = useState<'en'|'es'>('en')
   const [openFaq, setOpenFaq] = useState<number | null>(null)
-  const t = content[lang]
+  const t = visibleContent(lang)
 
   return (
     <div style={{ minHeight: '100vh', background: '#fff', fontFamily: "'DM Sans', sans-serif" }}>
@@ -110,7 +153,9 @@ export default function HomePage() {
             {lang === 'en' ? 'ES' : 'EN'}
           </button>
           <a href="#contact" style={{ textDecoration: 'none', color: '#4a5568', fontSize: 13, fontWeight: 500 }}>Contact</a>
-          <Link href="/portal" style={{ background: '#2e6da4', color: '#fff', padding: '8px 14px', borderRadius: 5, textDecoration: 'none', fontWeight: 600, fontSize: 13, whiteSpace: 'nowrap' }}>{t.borrowerBtn}</Link>
+          {PORTAL_ENABLED && (
+            <Link href="/portal" style={{ background: '#2e6da4', color: '#fff', padding: '8px 14px', borderRadius: 5, textDecoration: 'none', fontWeight: 600, fontSize: 13, whiteSpace: 'nowrap' }}>{t.borrowerBtn}</Link>
+          )}
         </div>
       </nav>
 
@@ -126,9 +171,11 @@ export default function HomePage() {
           {t.heroSub}
         </p>
         <div style={{ display: 'flex', gap: 12, justifyContent: 'center', flexWrap: 'wrap' }}>
-          <Link href="/portal" style={{ background: '#2e6da4', color: '#fff', padding: 'clamp(12px,2vw,15px) clamp(22px,4vw,34px)', borderRadius: 6, textDecoration: 'none', fontWeight: 700, fontSize: 'clamp(14px,2vw,17px)', border: '2px solid #4a8fc4', boxShadow: '0 4px 20px rgba(46,109,164,.4)' }}>
-            {lang === 'en' ? '🔐 ' : '🔐 '}{t.borrowerBtn}
-          </Link>
+          {PORTAL_ENABLED && (
+            <Link href="/portal" style={{ background: '#2e6da4', color: '#fff', padding: 'clamp(12px,2vw,15px) clamp(22px,4vw,34px)', borderRadius: 6, textDecoration: 'none', fontWeight: 700, fontSize: 'clamp(14px,2vw,17px)', border: '2px solid #4a8fc4', boxShadow: '0 4px 20px rgba(46,109,164,.4)' }}>
+              {lang === 'en' ? '🔐 ' : '🔐 '}{t.borrowerBtn}
+            </Link>
+          )}
           <a href="#faq" style={{ background: 'transparent', color: '#f4f8ff', padding: 'clamp(12px,2vw,15px) clamp(22px,4vw,34px)', borderRadius: 6, textDecoration: 'none', fontWeight: 500, fontSize: 'clamp(14px,2vw,17px)', border: '2px solid rgba(255,255,255,.3)' }}>
             {t.questionsBtn}
           </a>
@@ -198,7 +245,7 @@ export default function HomePage() {
           {[
             { icon: '📞', text: '806-680-3556', href: 'tel:8066803556' },
             { icon: '📧', text: 'lwawinv@gmail.com', href: 'mailto:lwawinv@gmail.com' },
-            { icon: '🔐', text: t.borrowerBtn, href: '/portal' },
+            ...(PORTAL_ENABLED ? [{ icon: '🔐', text: t.borrowerBtn, href: '/portal' }] : []),
           ].map((pill, i) => (
             <a key={i} href={pill.href} style={{ display: 'flex', alignItems: 'center', gap: 8, background: 'rgba(255,255,255,.07)', border: '1px solid rgba(255,255,255,.16)', padding: '10px 18px', borderRadius: 6, color: '#e8f2ff', textDecoration: 'none', fontSize: 14 }}>
               <span>{pill.icon}</span>{pill.text}
@@ -212,7 +259,9 @@ export default function HomePage() {
         <span>© 2026 LWAW Investments, LLC · Amarillo, Texas</span>
         <div style={{ display: 'flex', gap: 20 }}>
           <a href="#faq" style={{ color: '#3e5066', textDecoration: 'none' }}>FAQ</a>
-          <Link href="/portal" style={{ color: '#3e5066', textDecoration: 'none' }}>Borrower Login</Link>
+          {PORTAL_ENABLED && (
+            <Link href="/portal" style={{ color: '#3e5066', textDecoration: 'none' }}>Borrower Login</Link>
+          )}
           <a href="mailto:lwawinv@gmail.com" style={{ color: '#3e5066', textDecoration: 'none' }}>Contact</a>
         </div>
         <span style={{ maxWidth: 380 }}>{t.footerDisclaimer}</span>

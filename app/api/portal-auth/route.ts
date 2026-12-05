@@ -1,13 +1,13 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { createClient } from '@supabase/supabase-js'
-
-const supabase = createClient(
-  process.env.NEXT_PUBLIC_SUPABASE_URL!,
-  process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
-)
+import { PORTAL_ENABLED } from '@/lib/portal'
+import { getSupabase } from '@/lib/supabase'
 
 export async function POST(req: NextRequest) {
+  if (!PORTAL_ENABLED) {
+    return NextResponse.redirect(new URL('/', req.url), 302)
+  }
   try {
+    const supabase = getSupabase()
     const { username, password } = await req.json()
     if (!username || !password) {
       return NextResponse.json({ error: 'Username and password are required.' }, { status: 400 })
