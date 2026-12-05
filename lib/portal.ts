@@ -3,7 +3,8 @@
  *
  * Off by default so the public marketing site stays up while Supabase is paused.
  * While this is false, /portal, /dashboard, /tools, /login, and the portal API
- * routes redirect to the home page, and the public site hides every login link.
+ * routes redirect to the home page, the public site hides every login link,
+ * and the homepage card and FAQ use phone and email instead of portal wording.
  *
  * Re-enable (either one is enough — then redeploy):
  *   1. Change PORTAL_ENABLED_BY_CODE below from false to true.
