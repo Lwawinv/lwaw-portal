@@ -1,6 +1,7 @@
 'use client'
 import { useState } from 'react'
 import Link from 'next/link'
+import { PORTAL_ENABLED } from '@/lib/portal'
 
 const content = {
   en: {
@@ -110,7 +111,9 @@ export default function HomePage() {
             {lang === 'en' ? 'ES' : 'EN'}
           </button>
           <a href="#contact" style={{ textDecoration: 'none', color: '#4a5568', fontSize: 13, fontWeight: 500 }}>Contact</a>
-          <Link href="/portal" style={{ background: '#2e6da4', color: '#fff', padding: '8px 14px', borderRadius: 5, textDecoration: 'none', fontWeight: 600, fontSize: 13, whiteSpace: 'nowrap' }}>{t.borrowerBtn}</Link>
+          {PORTAL_ENABLED && (
+            <Link href="/portal" style={{ background: '#2e6da4', color: '#fff', padding: '8px 14px', borderRadius: 5, textDecoration: 'none', fontWeight: 600, fontSize: 13, whiteSpace: 'nowrap' }}>{t.borrowerBtn}</Link>
+          )}
         </div>
       </nav>
 
@@ -126,9 +129,11 @@ export default function HomePage() {
           {t.heroSub}
         </p>
         <div style={{ display: 'flex', gap: 12, justifyContent: 'center', flexWrap: 'wrap' }}>
-          <Link href="/portal" style={{ background: '#2e6da4', color: '#fff', padding: 'clamp(12px,2vw,15px) clamp(22px,4vw,34px)', borderRadius: 6, textDecoration: 'none', fontWeight: 700, fontSize: 'clamp(14px,2vw,17px)', border: '2px solid #4a8fc4', boxShadow: '0 4px 20px rgba(46,109,164,.4)' }}>
-            {lang === 'en' ? '🔐 ' : '🔐 '}{t.borrowerBtn}
-          </Link>
+          {PORTAL_ENABLED && (
+            <Link href="/portal" style={{ background: '#2e6da4', color: '#fff', padding: 'clamp(12px,2vw,15px) clamp(22px,4vw,34px)', borderRadius: 6, textDecoration: 'none', fontWeight: 700, fontSize: 'clamp(14px,2vw,17px)', border: '2px solid #4a8fc4', boxShadow: '0 4px 20px rgba(46,109,164,.4)' }}>
+              {lang === 'en' ? '🔐 ' : '🔐 '}{t.borrowerBtn}
+            </Link>
+          )}
           <a href="#faq" style={{ background: 'transparent', color: '#f4f8ff', padding: 'clamp(12px,2vw,15px) clamp(22px,4vw,34px)', borderRadius: 6, textDecoration: 'none', fontWeight: 500, fontSize: 'clamp(14px,2vw,17px)', border: '2px solid rgba(255,255,255,.3)' }}>
             {t.questionsBtn}
           </a>
@@ -198,7 +203,7 @@ export default function HomePage() {
           {[
             { icon: '📞', text: '806-680-3556', href: 'tel:8066803556' },
             { icon: '📧', text: 'lwawinv@gmail.com', href: 'mailto:lwawinv@gmail.com' },
-            { icon: '🔐', text: t.borrowerBtn, href: '/portal' },
+            ...(PORTAL_ENABLED ? [{ icon: '🔐', text: t.borrowerBtn, href: '/portal' }] : []),
           ].map((pill, i) => (
             <a key={i} href={pill.href} style={{ display: 'flex', alignItems: 'center', gap: 8, background: 'rgba(255,255,255,.07)', border: '1px solid rgba(255,255,255,.16)', padding: '10px 18px', borderRadius: 6, color: '#e8f2ff', textDecoration: 'none', fontSize: 14 }}>
               <span>{pill.icon}</span>{pill.text}
@@ -212,7 +217,9 @@ export default function HomePage() {
         <span>© 2026 LWAW Investments, LLC · Amarillo, Texas</span>
         <div style={{ display: 'flex', gap: 20 }}>
           <a href="#faq" style={{ color: '#3e5066', textDecoration: 'none' }}>FAQ</a>
-          <Link href="/portal" style={{ color: '#3e5066', textDecoration: 'none' }}>Borrower Login</Link>
+          {PORTAL_ENABLED && (
+            <Link href="/portal" style={{ color: '#3e5066', textDecoration: 'none' }}>Borrower Login</Link>
+          )}
           <a href="mailto:lwawinv@gmail.com" style={{ color: '#3e5066', textDecoration: 'none' }}>Contact</a>
         </div>
         <span style={{ maxWidth: 380 }}>{t.footerDisclaimer}</span>

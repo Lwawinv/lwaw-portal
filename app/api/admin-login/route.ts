@@ -1,13 +1,17 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { createClient } from '@supabase/supabase-js'
-const supabase = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!)
+import { PORTAL_ENABLED } from '@/lib/portal'
+import { getSupabase } from '@/lib/supabase'
 function hashPw(pw: string): string {
   let h = 5381
   for (let i = 0; i < pw.length; i++) { h = ((h << 5) + h) + pw.charCodeAt(i); h = h >>> 0 }
   return h.toString(36)
 }
 export async function POST(req: NextRequest) {
+  if (!PORTAL_ENABLED) {
+    return NextResponse.redirect(new URL('/', req.url), 302)
+  }
   try {
+    const supabase = getSupabase()
     const { username, password } = await req.json()
     if (!username || !password) return NextResponse.json({ error: 'Missing credentials' }, { status: 400 })
     const { data: admin, error } = await supabase.from('admin_users').select('*').eq('username', username.toLowerCase().trim()).eq('active', true).single()
